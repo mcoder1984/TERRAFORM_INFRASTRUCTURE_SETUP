@@ -1,0 +1,24 @@
+# Plan for aks1
+./run.sh aks1 plan -out=plans/aks1/plan.tfplan
+
+# Apply from plan file
+./run.sh aks1 apply plans/aks1/plan.tfplan
+
+# Or just apply directly
+./run.sh aks1 apply -var-file=aks1/terraform.tfvars
+
+# Output values
+./run.sh aks1 output
+
+
+./run.sh aks1 destroy --auto-approve
+
+Optional safety check (before running destroy)
+
+./run.sh aks1 plan -destroy
+
+
+
+List of created AKSs
+
+az aks list --output json --query "[].{name:name, group:resourceGroup, fqdn: fqdn, location: location}"

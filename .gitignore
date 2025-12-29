@@ -1,0 +1,14 @@
+.idea
+*/plans
+*/*/plans
+*/.terraform*
+*/*/.terraform*
+TerraformTest
+*.tfstate
+*.tfstate.backup
+*/terraform.tfstate.d
+*/setups
+*/plans
+*/*/terraform.tfstate.d
+*/*/setups
+*/*/plans

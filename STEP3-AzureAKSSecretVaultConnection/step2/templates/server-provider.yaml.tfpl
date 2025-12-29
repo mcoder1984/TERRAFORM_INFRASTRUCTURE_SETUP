@@ -1,0 +1,29 @@
+apiVersion: secrets-store.csi.x-k8s.io/v1
+kind: SecretProviderClass
+metadata:
+  name: ${name}
+  namespace: ${namespace}
+spec:
+  provider: azure
+  parameters:
+    usePodIdentity: "false"
+    useVMManagedIdentity: "true"
+    userAssignedIdentityID: ${user_assigned_identity_id}
+    subscriptionId: ${subscription_id}
+    keyvaultName: ${vault_name}
+    tenantId: ${tenant_id}
+    objects: |
+      array:
+%{ for secret in jsondecode(secrets) ~}
+        - |
+          objectName: ${secret.objectName}
+          objectType: ${secret.objectType}
+%{ endfor ~}
+  secretObjects:
+    - secretName: app-secrets
+      type: Opaque
+      data:
+%{ for secret in jsondecode(secret_objects) ~}
+        - key: ${secret.key}
+          objectName: ${secret.objectName}
+%{ endfor ~}

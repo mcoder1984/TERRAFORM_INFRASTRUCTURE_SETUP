@@ -1,0 +1,61 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ${deployment_name}
+  namespace: ${namespace}
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: ${image_name}
+  template:
+    metadata:
+      labels:
+        app: ${image_name}
+    spec:
+      volumes:
+        - name: secrets-store-inline
+          csi:
+            driver: secrets-store.csi.k8s.io
+            readOnly: true
+            volumeAttributes:
+              secretProviderClass: "azure-kv-provider"
+      containers:
+        - name: ${image_name}
+          image: ${registry}/${image_name}:__VERSION_PLACEHOLDER__
+          imagePullPolicy: Always
+          ports:
+            - containerPort: ${target_port}
+%{ if length(jsondecode(environment_vars)) > 0 || length(jsondecode(secrets)) > 0 ~}
+          env:
+%{ for env in jsondecode(environment_vars) ~}
+            - name: ${env.key}
+              value: "${env.value}"
+%{ endfor ~}
+# Secrets
+%{ for secret in jsondecode(secrets) ~}
+            - name: ${secret.name}
+              valueFrom:
+                secretKeyRef:
+                  name: ${secret.secret_name}
+                  key: ${secret.key}
+%{ endfor ~}
+%{ endif ~}
+          volumeMounts:
+            - name: secrets-store-inline
+              mountPath: "/mnt/secrets"
+              readOnly: true
+
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ${image_name}-service
+  namespace: ${namespace}
+spec:
+  type: ClusterIP
+  selector:
+    app: ${image_name}
+  ports:
+    - port: ${container_port}
+      targetPort: ${target_port}

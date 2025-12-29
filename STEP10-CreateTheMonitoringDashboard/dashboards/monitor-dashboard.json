@@ -1,0 +1,27 @@
+{
+  "title": "AdCodecs • Cluster Logs & Metrics",
+  "timezone": "browser",
+  "schemaVersion": 39,
+  "version": 1,
+  "refresh": "10s",
+  "tags": ["adcodecs", "aks"],
+  "panels": [
+    {"type": "timeseries","title": "Cluster CPU usage","gridPos": { "x": 0, "y": 0, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "PROMETHEUS" },
+      "targets": [{ "expr": "sum(rate(container_cpu_usage_seconds_total{container!=\"\",pod!=\"\"}[5m]))", "legendFormat": "Total CPU" }]},
+    {"type": "timeseries","title": "Cluster Memory working set","gridPos": { "x": 12, "y": 0, "w": 12, "h": 7 },
+      "datasource": { "type": "prometheus", "uid": "PROMETHEUS" },
+      "targets": [{ "expr": "sum(container_memory_working_set_bytes{container!=\"\",pod!=\"\"})", "legendFormat": "Total Memory" }]},
+    {"type": "table","title": "Top pods by CPU (5m)","gridPos": { "x": 0, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "prometheus", "uid": "PROMETHEUS" },
+      "targets": [{ "expr": "topk(10, sum by (pod,namespace) (rate(container_cpu_usage_seconds_total{container!=\"\",pod!=\"\"}[5m])))" }]},
+    {"type": "logs","title": "All pod logs (searchable)","gridPos": { "x": 12, "y": 7, "w": 12, "h": 8 },
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "options": { "showTime": true, "wrapLogMessage": true },
+      "targets": [{ "expr": "{namespace=~\".*\"}" }]},
+    {"type": "logs","title": "Ingress requests (with client IP)","gridPos": { "x": 0, "y": 15, "w": 24, "h": 9 },
+      "datasource": { "type": "loki", "uid": "Loki" },
+      "options": { "showTime": true, "wrapLogMessage": true },
+      "targets": [{ "expr": "{job=\"ingress-nginx\"} | json | line_format \"{{.ts}} {{.remote_addr}} {{.method}} {{.host}}{{.uri}} -> {{.status}} ({{.request_time}}s) ua={{.user_agent}}\" " }]}
+  ]
+}
